@@ -920,7 +920,7 @@ resource "aws_ecs_task_definition" "this" {
 
   # Convert map of maps to array of maps before JSON encoding
   container_definitions  = jsonencode([for k, v in module.container_definition : v.container_definition])
-  cpu                    = var.cpu
+  cpu                    = var.memory
   enable_fault_injection = var.enable_fault_injection
 
   dynamic "ephemeral_storage" {
@@ -931,7 +931,7 @@ resource "aws_ecs_task_definition" "this" {
     }
   }
 
-  execution_role_arn = try(aws_iam_role.task_exec[0].arn, var.task_exec_iam_role_arn)
+  execution_role_arn = aws_iam_role.task_exec[0].arn
   family             = coalesce(var.family, var.name)
 
   ipc_mode     = var.ipc_mode
@@ -969,8 +969,8 @@ resource "aws_ecs_task_definition" "this" {
     }
   }
 
-  skip_destroy  = var.skip_destroy
-  task_role_arn = try(aws_iam_role.tasks[0].arn, var.tasks_iam_role_arn)
+  skip_destroy  = true
+  task_role_arn = aws_iam_role.tasks[0].arn
   track_latest  = var.track_latest
 
   dynamic "volume" {
