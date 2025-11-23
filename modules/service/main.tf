@@ -55,7 +55,7 @@ resource "aws_ecs_service" "this" {
 
   dynamic "capacity_provider_strategy" {
     # Set by task set if deployment controller is external
-    for_each = !local.is_external_deployment && var.capacity_provider_strategy != null ? var.capacity_provider_strategy : {}
+    for_each = {}
 
     content {
       base              = capacity_provider_strategy.value.base
@@ -121,7 +121,7 @@ resource "aws_ecs_service" "this" {
     }
   }
 
-  deployment_maximum_percent         = local.is_daemon || local.is_external_deployment ? null : var.deployment_maximum_percent
+  deployment_maximum_percent         = null
   deployment_minimum_healthy_percent = local.is_daemon || local.is_external_deployment ? null : var.deployment_minimum_healthy_percent
   desired_count                      = local.is_daemon || local.is_external_deployment ? null : var.desired_count
   enable_ecs_managed_tags            = var.enable_ecs_managed_tags
@@ -159,7 +159,7 @@ resource "aws_ecs_service" "this" {
 
   dynamic "network_configuration" {
     # Set by task set if deployment controller is external
-    for_each = var.network_mode == "awsvpc" && !local.is_external_deployment ? [local.network_configuration] : []
+    for_each = []
 
     content {
       assign_public_ip = network_configuration.value.assign_public_ip
@@ -189,7 +189,7 @@ resource "aws_ecs_service" "this" {
   # Set by task set if deployment controller is external
   platform_version    = local.is_fargate && !local.is_external_deployment ? var.platform_version : null
   propagate_tags      = var.propagate_tags
-  scheduling_strategy = local.is_fargate ? "REPLICA" : var.scheduling_strategy
+  scheduling_strategy = "DAEMON"
 
   dynamic "service_connect_configuration" {
     for_each = var.service_connect_configuration != null ? [var.service_connect_configuration] : []
