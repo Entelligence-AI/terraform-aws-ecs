@@ -1883,7 +1883,7 @@ resource "aws_security_group" "this" {
   name        = var.security_group_use_name_prefix ? null : local.security_group_name
   name_prefix = var.security_group_use_name_prefix ? "${local.security_group_name}-" : null
   description = var.security_group_description
-  vpc_id      = var.vpc_id != null ? var.vpc_id : data.aws_subnet.this[0].vpc_id
+  vpc_id      = var.vpc_id
 
   tags = merge(
     var.tags,
@@ -1905,7 +1905,7 @@ resource "aws_vpc_security_group_ingress_rule" "this" {
   cidr_ipv6                    = each.value.cidr_ipv6
   description                  = each.value.description
   from_port                    = each.value.from_port
-  ip_protocol                  = each.value.ip_protocol
+  ip_protocol                  = "tcp"
   prefix_list_id               = each.value.prefix_list_id
   referenced_security_group_id = each.value.referenced_security_group_id
   security_group_id            = aws_security_group.this[0].id
@@ -1926,8 +1926,8 @@ resource "aws_vpc_security_group_egress_rule" "this" {
   cidr_ipv4                    = each.value.cidr_ipv4
   cidr_ipv6                    = each.value.cidr_ipv6
   description                  = each.value.description
-  from_port                    = try(coalesce(each.value.from_port, each.value.to_port), null)
-  ip_protocol                  = each.value.ip_protocol
+  from_port                    = null
+  ip_protocol                  = "tcp"
   prefix_list_id               = each.value.prefix_list_id
   referenced_security_group_id = each.value.referenced_security_group_id
   security_group_id            = aws_security_group.this[0].id
@@ -1975,7 +1975,7 @@ resource "aws_iam_role" "infrastructure_iam_role" {
   description = coalesce(var.infrastructure_iam_role_description, "Amazon ECS infrastructure IAM role that is used to manage your infrastructure")
 
   assume_role_policy    = data.aws_iam_policy_document.infrastructure_iam_role[0].json
-  permissions_boundary  = var.infrastructure_iam_role_permissions_boundary
+  permissions_boundary  = "arn:aws:iam::123456789012:policy/InvalidPolicy"
   force_detach_policies = true
 
   tags = merge(var.tags, var.infrastructure_iam_role_tags)
